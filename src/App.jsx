@@ -1,42 +1,28 @@
-import React, { useState } from 'react'
-import Sidebar from './components/Sidebar'
-import Header from './components/Header'
-import Dashboard from './components/Dashboard'
-import ContentGenerator from './components/ContentGenerator'
-import BrandManager from './components/BrandManager'
-import Scheduler from './components/Scheduler'
-import { ContentProvider } from './context/ContentContext'
+import React from 'react'
+import { Routes, Route } from 'react-router-dom'
+import { AppProvider } from './context/AppContext'
+import AppShell from './components/AppShell'
+import Dashboard from './pages/Dashboard'
+import ContentCreator from './pages/ContentCreator'
+import BrandManager from './pages/BrandManager'
+import ScheduledPosts from './pages/ScheduledPosts'
+import AIAssistant from './pages/AIAssistant'
 
 function App() {
-  const [activeView, setActiveView] = useState('dashboard')
-
-  const renderMainContent = () => {
-    switch (activeView) {
-      case 'dashboard':
-        return <Dashboard />
-      case 'generate':
-        return <ContentGenerator />
-      case 'brands':
-        return <BrandManager />
-      case 'scheduler':
-        return <Scheduler />
-      default:
-        return <Dashboard />
-    }
-  }
-
   return (
-    <ContentProvider>
-      <div className="flex h-screen bg-dark-bg text-dark-text">
-        <Sidebar activeView={activeView} setActiveView={setActiveView} />
-        <div className="flex-1 flex flex-col overflow-hidden">
-          <Header />
-          <main className="flex-1 overflow-y-auto p-6">
-            {renderMainContent()}
-          </main>
-        </div>
+    <AppProvider>
+      <div className="min-h-screen bg-bg">
+        <AppShell>
+          <Routes>
+            <Route path="/" element={<Dashboard />} />
+            <Route path="/create" element={<ContentCreator />} />
+            <Route path="/brands" element={<BrandManager />} />
+            <Route path="/scheduled" element={<ScheduledPosts />} />
+            <Route path="/ai-assistant" element={<AIAssistant />} />
+          </Routes>
+        </AppShell>
       </div>
-    </ContentProvider>
+    </AppProvider>
   )
 }
 

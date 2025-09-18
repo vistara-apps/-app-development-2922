@@ -7,19 +7,12 @@ export default {
   theme: {
     extend: {
       colors: {
-        primary: 'hsl(210, 85%, 55%)',
+        bg: 'hsl(210, 40%, 97%)',
         accent: 'hsl(30, 95%, 60%)',
-        background: 'hsl(210, 40%, 97%)',
+        primary: 'hsl(210, 85%, 55%)',
         surface: 'hsl(0, 0%, 100%)',
         textPrimary: 'hsl(210, 15%, 25%)',
         textSecondary: 'hsl(210, 15%, 45%)',
-        dark: {
-          bg: 'hsl(220, 27%, 10%)',
-          surface: 'hsl(220, 27%, 15%)',
-          border: 'hsl(220, 27%, 20%)',
-          text: 'hsl(0, 0%, 90%)',
-          textSecondary: 'hsl(0, 0%, 70%)',
-        }
       },
       borderRadius: {
         'lg': '18px',
@@ -35,8 +28,19 @@ export default {
       boxShadow: {
         'card': '0 4px 12px hsla(0, 0%, 0%, 0.08)',
       },
-      fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+      animation: {
+        'fade-in': 'fadeIn 300ms cubic-bezier(0.4, 0, 0.2, 1)',
+        'slide-up': 'slideUp 300ms cubic-bezier(0.4, 0, 0.2, 1)',
+      },
+      keyframes: {
+        fadeIn: {
+          '0%': { opacity: '0' },
+          '100%': { opacity: '1' },
+        },
+        slideUp: {
+          '0%': { transform: 'translateY(10px)', opacity: '0' },
+          '100%': { transform: 'translateY(0)', opacity: '1' },
+        },
       },
     },
   },
