@@ -1,81 +1,56 @@
-import React, { createContext, useContext, useReducer, useEffect } from 'react'
+import React, { createContext, useContext, useReducer } from 'react'
 
 const AppContext = createContext()
 
 const initialState = {
   user: {
-    userId: 'user-1',
-    email: 'demo@contentspark.ai',
-    subscriptionTier: 'Pro',
+    id: '1',
+    email: 'user@contentspark.ai',
+    subscriptionTier: 'pro',
     createdAt: new Date().toISOString()
   },
   brands: [
     {
-      brandId: 'brand-1',
-      userId: 'user-1',
+      id: '1',
       name: 'Personal Brand',
       colors: ['#3B82F6', '#F59E0B'],
-      fonts: ['Inter', 'Poppins'],
-      toneKeywords: ['professional', 'friendly', 'insightful']
+      fonts: ['Inter', 'Roboto'],
+      toneKeywords: ['professional', 'friendly', 'engaging'],
+      isDefault: true
     }
   ],
-  posts: [
-    {
-      postId: 'post-1',
-      brandId: 'brand-1',
-      userId: 'user-1',
-      content: 'Just discovered an amazing productivity tip that changed my workflow! 🚀',
-      platform: 'twitter',
-      scheduledTime: new Date(Date.now() + 86400000).toISOString(),
-      status: 'scheduled',
-      aiGenerated: true
-    }
-  ],
-  activeBrand: 'brand-1',
-  aiCredits: 50
+  posts: [],
+  aiCredits: 50,
+  loading: false,
+  error: null
 }
 
 function appReducer(state, action) {
   switch (action.type) {
+    case 'SET_LOADING':
+      return { ...state, loading: action.payload }
+    case 'SET_ERROR':
+      return { ...state, error: action.payload }
     case 'ADD_BRAND':
-      return {
-        ...state,
-        brands: [...state.brands, action.payload]
-      }
+      return { ...state, brands: [...state.brands, action.payload] }
     case 'UPDATE_BRAND':
       return {
         ...state,
         brands: state.brands.map(brand =>
-          brand.brandId === action.payload.brandId ? action.payload : brand
+          brand.id === action.payload.id ? action.payload : brand
         )
       }
-    case 'SET_ACTIVE_BRAND':
-      return {
-        ...state,
-        activeBrand: action.payload
-      }
     case 'ADD_POST':
-      return {
-        ...state,
-        posts: [...state.posts, action.payload]
-      }
+      return { ...state, posts: [...state.posts, action.payload] }
     case 'UPDATE_POST':
       return {
         ...state,
         posts: state.posts.map(post =>
-          post.postId === action.payload.postId ? action.payload : post
+          post.id === action.payload.id ? action.payload : post
         )
       }
-    case 'DELETE_POST':
-      return {
-        ...state,
-        posts: state.posts.filter(post => post.postId !== action.payload)
-      }
-    case 'USE_AI_CREDIT':
-      return {
-        ...state,
-        aiCredits: Math.max(0, state.aiCredits - 1)
-      }
+    case 'USE_AI_CREDITS':
+      return { ...state, aiCredits: Math.max(0, state.aiCredits - action.payload) }
     default:
       return state
   }
@@ -84,14 +59,8 @@ function appReducer(state, action) {
 export function AppProvider({ children }) {
   const [state, dispatch] = useReducer(appReducer, initialState)
 
-  const value = {
-    ...state,
-    dispatch,
-    activeBrandData: state.brands.find(brand => brand.brandId === state.activeBrand)
-  }
-
   return (
-    <AppContext.Provider value={value}>
+    <AppContext.Provider value={{ state, dispatch }}>
       {children}
     </AppContext.Provider>
   )

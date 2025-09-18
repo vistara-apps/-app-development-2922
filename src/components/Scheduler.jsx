@@ -1,210 +1,203 @@
 import React, { useState } from 'react'
-import { useContent } from '../context/ContentContext'
-import { Calendar, Clock, Twitter, Instagram, Linkedin, Facebook, Plus } from 'lucide-react'
-import PostPreview from './PostPreview'
+import { useApp } from '../context/AppContext'
+import { 
+  Calendar, 
+  Clock, 
+  Send, 
+  Edit3, 
+  Trash2,
+  Twitter,
+  Instagram,
+  Linkedin,
+  Plus,
+  ChevronLeft,
+  ChevronRight
+} from 'lucide-react'
+import { clsx } from 'clsx'
 
-const Scheduler = () => {
-  const { posts, updatePost } = useContent()
+export default function Scheduler() {
+  const { state, dispatch } = useApp()
+  const [currentDate, setCurrentDate] = useState(new Date())
+  const [viewMode, setViewMode] = useState('month') // 'month' | 'week' | 'day'
   const [selectedDate, setSelectedDate] = useState(new Date())
-  const [view, setView] = useState('week') // 'week' or 'month'
+  const [showScheduleForm, setShowScheduleForm] = useState(false)
 
-  // Get posts for selected date range
+  const platformIcons = {
+    twitter: Twitter,
+    linkedin: Linkedin,
+    instagram: Instagram
+  }
+
+  const statusColors = {
+    scheduled: 'bg-blue-500',
+    published: 'bg-green-500',
+    failed: 'bg-red-500',
+    draft: 'bg-yellow-500'
+  }
+
+  const getDaysInMonth = (date) => {
+    const year = date.getFullYear()
+    const month = date.getMonth()
+    const firstDay = new Date(year, month, 1)
+    const lastDay = new Date(year, month + 1, 0)
+    const daysInMonth = lastDay.getDate()
+    const startDay = firstDay.getDay()
+
+    const days = []
+    
+    // Previous month's trailing days
+    for (let i = startDay - 1; i >= 0; i--) {
+      const prevDate = new Date(year, month, -i)
+      days.push({ date: prevDate, isCurrentMonth: false })
+    }
+
+    // Current month's days
+    for (let day = 1; day <= daysInMonth; day++) {
+      days.push({ date: new Date(year, month, day), isCurrentMonth: true })
+    }
+
+    // Next month's leading days
+    const remainingSlots = 42 - days.length
+    for (let day = 1; day <= remainingSlots; day++) {
+      days.push({ date: new Date(year, month + 1, day), isCurrentMonth: false })
+    }
+
+    return days
+  }
+
   const getPostsForDate = (date) => {
-    const dayStart = new Date(date)
-    dayStart.setHours(0, 0, 0, 0)
-    const dayEnd = new Date(date)
-    dayEnd.setHours(23, 59, 59, 999)
-
-    return posts.filter(post => {
+    return state.posts.filter(post => {
+      if (!post.scheduledTime) return false
       const postDate = new Date(post.scheduledTime)
-      return postDate >= dayStart && postDate <= dayEnd
+      return postDate.toDateString() === date.toDateString()
     })
   }
 
-  // Generate week view dates
-  const getWeekDates = () => {
-    const week = []
-    const startOfWeek = new Date(selectedDate)
-    startOfWeek.setDate(selectedDate.getDate() - selectedDate.getDay())
-
-    for (let i = 0; i < 7; i++) {
-      const date = new Date(startOfWeek)
-      date.setDate(startOfWeek.getDate() + i)
-      week.push(date)
-    }
-    return week
-  }
-
-  const getPlatformIcon = (platform) => {
-    switch (platform) {
-      case 'twitter': return Twitter
-      case 'instagram': return Instagram
-      case 'linkedin': return Linkedin
-      case 'facebook': return Facebook
-      default: return Calendar
-    }
-  }
-
-  const getPlatformColor = (platform) => {
-    switch (platform) {
-      case 'twitter': return 'bg-blue-500'
-      case 'instagram': return 'bg-pink-500'
-      case 'linkedin': return 'bg-blue-600'
-      case 'facebook': return 'bg-blue-700'
-      default: return 'bg-gray-500'
-    }
-  }
-
-  const formatTime = (date) => {
-    return new Date(date).toLocaleTimeString([], { 
-      hour: '2-digit', 
-      minute: '2-digit' 
+  const navigateMonth = (direction) => {
+    setCurrentDate(prev => {
+      const newDate = new Date(prev)
+      newDate.setMonth(prev.getMonth() + direction)
+      return newDate
     })
   }
 
-  const weekDates = getWeekDates()
-  const today = new Date()
+  const days = getDaysInMonth(currentDate)
+  const monthNames = [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December'
+  ]
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6">
+    <div className="max-w-7xl mx-auto space-y-6">
+      {/* Header */}
       <div className="flex items-center justify-between">
-        <div className="flex items-center space-x-3">
-          <div className="p-2 bg-primary bg-opacity-20 rounded-md">
-            <Calendar className="w-6 h-6 text-primary" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold text-dark-text">Content Scheduler</h1>
-            <p className="text-dark-textSecondary">Plan and manage your content calendar</p>
-          </div>
+        <div>
+          <h1 className="text-3xl font-bold text-dark-text mb-2">Content Scheduler</h1>
+          <p className="text-dark-textSecondary">Plan and schedule your social media content across platforms.</p>
         </div>
-
-        <div className="flex items-center space-x-3">
-          <div className="flex bg-dark-surface border border-dark-border rounded-md">
-            <button
-              onClick={() => setView('week')}
-              className={`px-4 py-2 text-sm font-medium rounded-l-md transition-colors duration-200 ${
-                view === 'week' 
-                  ? 'bg-primary text-white' 
-                  : 'text-dark-textSecondary hover:text-dark-text'
-              }`}
-            >
-              Week
-            </button>
-            <button
-              onClick={() => setView('month')}
-              className={`px-4 py-2 text-sm font-medium rounded-r-md transition-colors duration-200 ${
-                view === 'month' 
-                  ? 'bg-primary text-white' 
-                  : 'text-dark-textSecondary hover:text-dark-text'
-              }`}
-            >
-              Month
-            </button>
-          </div>
-          
-          <button className="btn-primary flex items-center space-x-2">
-            <Plus className="w-4 h-4" />
-            <span>Schedule Post</span>
-          </button>
-        </div>
+        <button
+          onClick={() => setShowScheduleForm(true)}
+          className="btn-primary flex items-center space-x-2"
+        >
+          <Plus className="w-4 h-4" />
+          <span>Schedule Post</span>
+        </button>
       </div>
 
-      {/* Calendar Navigation */}
-      <div className="bg-dark-surface rounded-lg p-6 border border-dark-border">
+      {/* Calendar Controls */}
+      <div className="card">
         <div className="flex items-center justify-between mb-6">
-          <button
-            onClick={() => {
-              const newDate = new Date(selectedDate)
-              newDate.setDate(selectedDate.getDate() - 7)
-              setSelectedDate(newDate)
-            }}
-            className="px-4 py-2 text-dark-textSecondary hover:text-dark-text transition-colors duration-200"
-          >
-            ← Previous
-          </button>
-          
-          <h2 className="text-lg font-semibold text-dark-text">
-            {selectedDate.toLocaleDateString('en-US', { 
-              month: 'long', 
-              year: 'numeric' 
-            })}
-          </h2>
-          
-          <button
-            onClick={() => {
-              const newDate = new Date(selectedDate)
-              newDate.setDate(selectedDate.getDate() + 7)
-              setSelectedDate(newDate)
-            }}
-            className="px-4 py-2 text-dark-textSecondary hover:text-dark-text transition-colors duration-200"
-          >
-            Next →
-          </button>
+          <div className="flex items-center space-x-4">
+            <button
+              onClick={() => navigateMonth(-1)}
+              className="p-2 hover:bg-dark-bg rounded-lg transition-colors"
+            >
+              <ChevronLeft className="w-5 h-5 text-dark-textSecondary" />
+            </button>
+            <h2 className="text-xl font-semibold text-dark-text">
+              {monthNames[currentDate.getMonth()]} {currentDate.getFullYear()}
+            </h2>
+            <button
+              onClick={() => navigateMonth(1)}
+              className="p-2 hover:bg-dark-bg rounded-lg transition-colors"
+            >
+              <ChevronRight className="w-5 h-5 text-dark-textSecondary" />
+            </button>
+          </div>
+
+          <div className="flex items-center space-x-2">
+            {['month', 'week', 'day'].map(mode => (
+              <button
+                key={mode}
+                onClick={() => setViewMode(mode)}
+                className={clsx(
+                  'px-3 py-2 rounded-lg text-sm font-medium transition-colors',
+                  viewMode === mode
+                    ? 'bg-primary text-white'
+                    : 'text-dark-textSecondary hover:text-dark-text hover:bg-dark-bg'
+                )}
+              >
+                {mode.charAt(0).toUpperCase() + mode.slice(1)}
+              </button>
+            ))}
+          </div>
         </div>
 
-        {/* Week View */}
-        <div className="grid grid-cols-7 gap-4">
-          {weekDates.map((date, index) => {
-            const dayPosts = getPostsForDate(date)
-            const isToday = date.toDateString() === today.toDateString()
-            const isPast = date < today && !isToday
-            
+        {/* Calendar Grid */}
+        <div className="grid grid-cols-7 gap-1">
+          {/* Day headers */}
+          {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (
+            <div key={day} className="p-3 text-center text-sm font-medium text-dark-textSecondary">
+              {day}
+            </div>
+          ))}
+
+          {/* Calendar days */}
+          {days.map((day, index) => {
+            const dayPosts = getPostsForDate(day.date)
+            const isToday = day.date.toDateString() === new Date().toDateString()
+            const isSelected = day.date.toDateString() === selectedDate.toDateString()
+
             return (
-              <div key={index} className="space-y-3">
-                {/* Day Header */}
-                <div className="text-center">
-                  <div className="text-xs font-medium text-dark-textSecondary mb-1">
-                    {date.toLocaleDateString('en-US', { weekday: 'short' })}
-                  </div>
-                  <div className={`w-8 h-8 mx-auto rounded-full flex items-center justify-center text-sm font-medium ${
-                    isToday 
-                      ? 'bg-primary text-white' 
-                      : isPast
-                      ? 'text-dark-textSecondary'
-                      : 'text-dark-text hover:bg-dark-border'
-                  }`}>
-                    {date.getDate()}
-                  </div>
+              <div
+                key={index}
+                onClick={() => setSelectedDate(day.date)}
+                className={clsx(
+                  'p-2 min-h-[100px] border border-dark-border cursor-pointer transition-colors',
+                  day.isCurrentMonth ? 'bg-dark-surface' : 'bg-dark-bg',
+                  isSelected && 'ring-2 ring-primary',
+                  isToday && 'bg-primary/5',
+                  'hover:bg-dark-card'
+                )}
+              >
+                <div className={clsx(
+                  'text-sm font-medium mb-2',
+                  day.isCurrentMonth ? 'text-dark-text' : 'text-dark-textSecondary',
+                  isToday && 'text-primary'
+                )}>
+                  {day.date.getDate()}
                 </div>
 
                 {/* Posts for this day */}
-                <div className="space-y-2 min-h-[200px]">
-                  {dayPosts.map((post) => {
-                    const Icon = getPlatformIcon(post.platform)
+                <div className="space-y-1">
+                  {dayPosts.slice(0, 3).map(post => {
+                    const PlatformIcon = platformIcons[post.platform]
                     return (
                       <div
                         key={post.id}
-                        className="bg-dark-bg rounded-md p-3 border border-dark-border hover:border-primary transition-colors duration-200 cursor-pointer"
-                        onClick={() => {
-                          // Handle post click - could open edit modal
-                        }}
+                        className="flex items-center space-x-1 p-1 bg-dark-card rounded text-xs"
                       >
-                        <div className="flex items-center space-x-2 mb-2">
-                          <div className={`w-4 h-4 rounded-full ${getPlatformColor(post.platform)} flex items-center justify-center`}>
-                            <Icon className="w-2.5 h-2.5 text-white" />
-                          </div>
-                          <span className="text-xs text-dark-textSecondary">
-                            {formatTime(post.scheduledTime)}
-                          </span>
-                          <span className={`text-xs px-2 py-0.5 rounded-full ${
-                            post.status === 'scheduled' 
-                              ? 'bg-green-100 text-green-700' 
-                              : 'bg-yellow-100 text-yellow-700'
-                          }`}>
-                            {post.status}
-                          </span>
-                        </div>
-                        <p className="text-sm text-dark-text line-clamp-3">
-                          {post.content}
-                        </p>
+                        <div className={clsx('w-2 h-2 rounded-full', statusColors[post.status])} />
+                        <PlatformIcon className="w-3 h-3 text-primary" />
+                        <span className="text-dark-text truncate">{post.content.slice(0, 20)}...</span>
                       </div>
                     )
                   })}
-                  
-                  {/* Add post slot */}
-                  <button className="w-full h-12 border-2 border-dashed border-dark-border rounded-md flex items-center justify-center text-dark-textSecondary hover:border-primary hover:text-primary transition-colors duration-200">
-                    <Plus className="w-4 h-4" />
-                  </button>
+                  {dayPosts.length > 3 && (
+                    <div className="text-xs text-dark-textSecondary text-center">
+                      +{dayPosts.length - 3} more
+                    </div>
+                  )}
                 </div>
               </div>
             )
@@ -212,28 +205,117 @@ const Scheduler = () => {
         </div>
       </div>
 
-      {/* Upcoming Posts Summary */}
-      <div className="bg-dark-surface rounded-lg p-6 border border-dark-border">
-        <h2 className="text-lg font-semibold text-dark-text mb-4">Upcoming Posts</h2>
-        <div className="space-y-4">
-          {posts
-            .filter(post => new Date(post.scheduledTime) > new Date())
-            .sort((a, b) => new Date(a.scheduledTime) - new Date(b.scheduledTime))
-            .slice(0, 5)
-            .map((post) => (
-              <PostPreview key={post.id} post={post} />
-            ))}
-        </div>
-        
-        {posts.filter(post => new Date(post.scheduledTime) > new Date()).length === 0 && (
-          <div className="text-center py-8">
-            <Clock className="w-12 h-12 text-dark-textSecondary mx-auto mb-3" />
-            <p className="text-dark-textSecondary">No upcoming posts scheduled</p>
+      {/* Scheduled Posts List */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2">
+          <div className="card">
+            <h3 className="text-lg font-semibold text-dark-text mb-4">
+              Posts for {selectedDate.toLocaleDateString()}
+            </h3>
+            
+            <div className="space-y-4">
+              {getPostsForDate(selectedDate).length === 0 ? (
+                <div className="text-center py-8">
+                  <Calendar className="w-12 h-12 text-dark-textSecondary mx-auto mb-4" />
+                  <p className="text-dark-textSecondary">No posts scheduled for this date</p>
+                </div>
+              ) : (
+                getPostsForDate(selectedDate).map(post => {
+                  const PlatformIcon = platformIcons[post.platform]
+                  const brand = state.brands.find(b => b.id === post.brandId)
+                  
+                  return (
+                    <div key={post.id} className="flex items-start space-x-4 p-4 bg-dark-bg rounded-lg">
+                      <div className="flex-shrink-0">
+                        <div className="p-2 bg-dark-card rounded-lg">
+                          <PlatformIcon className="w-5 h-5 text-primary" />
+                        </div>
+                      </div>
+                      
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center space-x-2 mb-2">
+                          <span className={clsx(
+                            'px-2 py-1 text-xs rounded-full',
+                            post.status === 'scheduled' && 'bg-blue-500/10 text-blue-400',
+                            post.status === 'published' && 'bg-green-500/10 text-green-400',
+                            post.status === 'draft' && 'bg-yellow-500/10 text-yellow-400',
+                            post.status === 'failed' && 'bg-red-500/10 text-red-400'
+                          )}>
+                            {post.status}
+                          </span>
+                          {brand && (
+                            <span className="text-xs text-dark-textSecondary">{brand.name}</span>
+                          )}
+                          <span className="text-xs text-dark-textSecondary">
+                            {new Date(post.scheduledTime).toLocaleTimeString([], { 
+                              hour: '2-digit', 
+                              minute: '2-digit' 
+                            })}
+                          </span>
+                        </div>
+                        
+                        <p className="text-dark-text text-sm line-clamp-3 mb-3">{post.content}</p>
+                        
+                        <div className="flex items-center space-x-2">
+                          <button className="p-1 text-dark-textSecondary hover:text-dark-text transition-colors">
+                            <Edit3 className="w-4 h-4" />
+                          </button>
+                          <button className="p-1 text-red-400 hover:text-red-300 transition-colors">
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                          {post.status === 'draft' && (
+                            <button className="px-3 py-1 bg-primary text-white rounded text-xs hover:bg-primary/90 transition-colors">
+                              Schedule
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  )
+                })
+              )}
+            </div>
           </div>
-        )}
+        </div>
+
+        {/* Quick Stats */}
+        <div className="space-y-6">
+          <div className="card">
+            <h3 className="text-lg font-semibold text-dark-text mb-4">This Month</h3>
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <span className="text-dark-textSecondary">Scheduled</span>
+                <span className="text-dark-text font-medium">12</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-dark-textSecondary">Published</span>
+                <span className="text-dark-text font-medium">24</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-dark-textSecondary">Drafts</span>
+                <span className="text-dark-text font-medium">5</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="card">
+            <h3 className="text-lg font-semibold text-dark-text mb-4">Platform Distribution</h3>
+            <div className="space-y-3">
+              {Object.entries(platformIcons).map(([platform, Icon]) => (
+                <div key={platform} className="flex items-center justify-between">
+                  <div className="flex items-center space-x-2">
+                    <Icon className="w-4 h-4 text-primary" />
+                    <span className="text-dark-textSecondary capitalize">{platform}</span>
+                  </div>
+                  <span className="text-dark-text font-medium">
+                    {state.posts.filter(p => p.platform === platform).length}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   )
 }
-
-export default Scheduler

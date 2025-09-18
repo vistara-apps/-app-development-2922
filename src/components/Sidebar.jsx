@@ -4,64 +4,69 @@ import {
   Sparkles, 
   Palette, 
   Calendar, 
-  BarChart3,
-  Settings,
-  User
+  BarChart3, 
+  Settings, 
+  Zap 
 } from 'lucide-react'
+import { clsx } from 'clsx'
 
-const Sidebar = ({ activeView, setActiveView }) => {
-  const menuItems = [
-    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { id: 'generate', label: 'AI Generator', icon: Sparkles },
-    { id: 'brands', label: 'Brand Manager', icon: Palette },
-    { id: 'scheduler', label: 'Scheduler', icon: Calendar },
-    { id: 'analytics', label: 'Analytics', icon: BarChart3 },
-    { id: 'settings', label: 'Settings', icon: Settings },
-  ]
+const navigation = [
+  { id: 'dashboard', name: 'Dashboard', icon: LayoutDashboard },
+  { id: 'generate', name: 'AI Generator', icon: Sparkles },
+  { id: 'brands', name: 'Brand Manager', icon: Palette },
+  { id: 'scheduler', name: 'Scheduler', icon: Calendar },
+  { id: 'analytics', name: 'Analytics', icon: BarChart3 },
+  { id: 'settings', name: 'Settings', icon: Settings },
+]
 
+export default function Sidebar({ activeView, setActiveView }) {
   return (
     <div className="w-64 bg-dark-surface border-r border-dark-border flex flex-col">
       {/* Logo */}
       <div className="p-6 border-b border-dark-border">
         <div className="flex items-center space-x-3">
-          <div className="w-8 h-8 bg-gradient-to-br from-primary to-accent rounded-md flex items-center justify-center">
-            <Sparkles className="w-5 h-5 text-white" />
+          <div className="w-8 h-8 bg-gradient-to-r from-accent to-primary rounded-lg flex items-center justify-center">
+            <Zap className="w-5 h-5 text-white" />
           </div>
-          <span className="text-xl font-bold text-dark-text">ContentSpark</span>
+          <div>
+            <h1 className="text-lg font-bold text-dark-text">ContentSpark</h1>
+            <p className="text-xs text-dark-textSecondary">AI-Powered</p>
+          </div>
         </div>
       </div>
 
       {/* Navigation */}
       <nav className="flex-1 p-4 space-y-2">
-        {menuItems.map((item) => {
+        {navigation.map((item) => {
           const Icon = item.icon
           return (
-            <div
+            <button
               key={item.id}
-              className={`sidebar-item ${activeView === item.id ? 'active' : ''}`}
               onClick={() => setActiveView(item.id)}
+              className={clsx(
+                'w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors',
+                activeView === item.id
+                  ? 'bg-primary/10 text-primary border border-primary/20'
+                  : 'text-dark-textSecondary hover:text-dark-text hover:bg-dark-card'
+              )}
             >
               <Icon className="w-5 h-5" />
-              <span className="font-medium">{item.label}</span>
-            </div>
+              <span className="font-medium">{item.name}</span>
+            </button>
           )
         })}
       </nav>
 
-      {/* User Profile */}
+      {/* Subscription Info */}
       <div className="p-4 border-t border-dark-border">
-        <div className="flex items-center space-x-3 p-3 rounded-md bg-dark-border">
-          <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
-            <User className="w-4 h-4 text-white" />
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-dark-text truncate">John Doe</p>
-            <p className="text-xs text-dark-textSecondary">Pro Plan</p>
-          </div>
+        <div className="card bg-gradient-to-r from-primary/10 to-accent/10 border-primary/20">
+          <div className="text-sm font-medium text-dark-text mb-1">Pro Plan</div>
+          <div className="text-xs text-dark-textSecondary">50 AI credits remaining</div>
+          <button className="w-full mt-3 px-3 py-2 bg-primary text-white rounded-md text-sm font-medium hover:bg-primary/90 transition-colors">
+            Upgrade
+          </button>
         </div>
       </div>
     </div>
   )
 }
-
-export default Sidebar
