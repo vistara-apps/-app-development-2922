@@ -1,0 +1,60 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  --primary: 210 85% 55%;
+  --accent: 30 95% 60%;
+  --background: 210 40% 97%;
+  --surface: 0 0% 100%;
+  --text-primary: 210 15% 25%;
+  --text-secondary: 210 15% 45%;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  line-height: 1.6;
+  color: hsl(var(--text-primary));
+  background: hsl(var(--background));
+}
+
+.dark {
+  --background: 220 27% 10%;
+  --surface: 220 27% 15%;
+  --text-primary: 0 0% 90%;
+  --text-secondary: 0 0% 70%;
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-primary text-white px-6 py-3 rounded-md font-medium hover:opacity-90 transition-opacity duration-300;
+  }
+  
+  .btn-secondary {
+    @apply bg-white text-textPrimary border border-gray-200 px-6 py-3 rounded-md font-medium hover:bg-gray-50 transition-colors duration-300;
+  }
+  
+  .card {
+    @apply bg-surface rounded-lg p-6 shadow-card border border-gray-100;
+  }
+  
+  .input-field {
+    @apply w-full px-4 py-3 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent;
+  }
+  
+  .sidebar-item {
+    @apply flex items-center space-x-3 px-4 py-3 rounded-md text-dark-textSecondary hover:bg-dark-border hover:text-dark-text transition-colors duration-200 cursor-pointer;
+  }
+  
+  .sidebar-item.active {
+    @apply bg-primary text-white;
+  }
+}
